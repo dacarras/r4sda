@@ -13,8 +13,10 @@
 #' # result is .58
 #' number_with_two_decimals
 #' @export
-decimal <- function(x, k){
-  format(round(x+2*sign(x)*.Machine$double.eps, k), nsmall=k)
-# Ref: https://stackoverflow.com/questions/59392686/r-how-to-define-round-function-like-in-excel
+decimal <- function(x, k) {
+  posneg <- sign(x)
+  z <- abs(x) * 10^k
+  z <- z + 0.5 + sqrt(.Machine$double.eps)
+  round_number <- trunc(z) / 10^k * posneg
+  format(round_number, nsmall = k)
 }
-

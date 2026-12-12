@@ -2,33 +2,38 @@
 % Please edit documentation in R/lsa_weights.R
 \name{lsa_weights}
 \alias{lsa_weights}
-\title{lsa_weights() computes normalized and effective sample size weights for pseudo maximum likelihood mixed models, with large scale assessment data}
+\title{lsa_weights() computes effective sample size and normalized (cluster size) scaled weights for pseudo maximum likelihood mixed models, with large scale assessment data}
 \usage{
 lsa_weights(data, id_i, id_j, id_k, wt, wi, wj)
 }
 \arguments{
 \item{data}{data frame object which contains the rest of the arguments}
 
-\item{id_i}{a numeric vector of a single variable}
+\item{id_i}{name of the observation id variable (i.e. students). Not used in the computation; kept for compatibility.}
 
-\item{id_j}{a numeric vector of a single variable}
+\item{id_j}{name of the cluster id variable (i.e. schools). Schools are identified within `id_k`.}
 
-\item{id_k}{a numeric vector of a single variable}
+\item{id_k}{name of the country or sample id variable. Scaling is done separately within each.}
 
-\item{wt}{observations final weight}
+\item{wt}{observations final weight; used for the level 1 scaling}
 
-\item{wi}{observations weigth within the primary sampling unit (i.e. students eight within the school)}
+\item{wi}{observations weight within the primary sampling unit (i.e. students weight within the school). Not used in the computation: scaling `wt` within schools gives the same result when `wt = wi * wj`. Kept for compatibility.}
 
 \item{wj}{cluster weights (i.e. school weights)}
 }
 \value{
-the original data frame with the new weights at the end, where `wa1` nad `wa2` are level 1 and level 2 normalized weights; `wb1` nad `wb2` are level 1 and level 2 effectives sample weights.
+the original data frame with four new weights at the end:
+\itemize{
+  \item `wa1`, `wa2`: level 1 and level 2 effective sample size weights. `wa1` sums to the effective sample size of each school. Pfeffermann et al. (1998) method 1; Asparouhov (2006) method B; Mplus `WTSCALE = ECLUSTER`; Stata `pwscale(effective)`.
+  \item `wb1`, `wb2`: level 1 and level 2 normalized weights. `wb1` sums to the number of observations of each school. Pfeffermann et al. (1998) method 2; Asparouhov (2006) method A; Mplus `WTSCALE = CLUSTER`; Stata `pwscale(size)`.
+}
+Level 2 weights are scaled so the product of level 1 and level 2 weights sums to the sample size within `id_k` (as Mplus `BWTSCALE = SAMPLE`). Countries therefore contribute in proportion to their sample size.
 }
 \description{
-lsa_weights() computes normalized and effective sample size weights for pseudo maximum likelihood mixed models, with large scale assessment data
+lsa_weights() computes effective sample size and normalized (cluster size) scaled weights for pseudo maximum likelihood mixed models, with large scale assessment data
 }
 \details{
-a collection of dplyr::mutate sequences to create normalized and effective sample weights (see Rabe-Hesketh & Skrondal, 2006; Snijder & Bosker, 2012)
+a collection of dplyr::mutate sequences to create effective sample size and normalized weights (see Pfeffermann et al., 1998; Asparouhov, 2006; Rabe-Hesketh & Skrondal, 2006; Snijders & Bosker, 2012; Stapleton, 2013). Weights are scaled on the rows of `data` as supplied: filter to the analytic sample before calling the function if cases will be dropped. Missing values in `id_j`, `id_k`, `wt` or `wj` stop the function.
 }
 \examples{
 library(dplyr)
